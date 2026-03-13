@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion des utilisateurs</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <h1>Gestion des utilisateurs</h1>
+    <p class="subtitle">Mini plateforme – Node.js / Express / MySQL</p>
+
+    <p class="logout-row">
+      <a href="/logout" class="btn-logout">Se déconnecter</a>
+    </p>
+
+    <!-- Formulaire d'ajout d'utilisateur -->
+    <h2>Ajouter un utilisateur</h2>
+    <form id="addUserForm">
+      <div>
+        <label for="prenom">Prénom :</label>
+        <input type="text" id="prenom" name="prenom" required>
+      </div>
+
+      <div>
+        <label for="nom">Nom :</label>
+        <input type="text" id="nom" name="nom" required>
+      </div>
+
+      <div>
+        <label for="loginUser">Login :</label>
+        <input type="text" id="loginUser" name="login" required>
+      </div>
+
+      <div>
+        <label for="passwordUser">Mot de passe :</label>
+        <input type="password" id="passwordUser" name="password" required>
+        <label class="show-password">
+          <input type="checkbox" data-target="passwordUser">
+          Afficher le mot de passe
+        </label>
+      </div>
+
+      <div>
+        <label for="role">Rôle :</label>
+        <input type="text" id="role" name="role" placeholder="admin, user..." required>
+      </div>
+
+      <button type="submit">Ajouter</button>
+      <p id="message" class="error"></p>
+    </form>
+
+    <hr>
+
+    <!-- Recherche -->
+    <h2>Rechercher un utilisateur</h2>
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="Nom, prénom ou login">
+      <button id="searchBtn">Rechercher</button>
+      <button id="resetBtn" class="btn-secondary">Réinitialiser</button>
+    </div>
+
+    <hr>
+
+    <!-- Liste des utilisateurs -->
+    <h2>Liste des utilisateurs</h2>
+
+    <table border="1" cellpadding="5">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Prénom</th>
+          <th>Nom</th>
+          <th>Login</th>
+          <th>Rôle</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="usersTableBody">
+        <!-- Lignes ajoutées dynamiquement en JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== MODAL DE MODIFICATION ===== -->
+  <div id="editModal" class="modal">
+    <div class="modal-backdrop"></div>
+
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Modifier un utilisateur</h2>
+        <button type="button" class="modal-close" id="closeEditIcon">&times;</button>
+      </div>
+
+      <form id="editUserForm">
+        <input type="hidden" id="editId">
+
+        <div>
+          <label for="editPrenom">Prénom :</label>
+          <input type="text" id="editPrenom" required>
+        </div>
+
+        <div>
+          <label for="editNom">Nom :</label>
+          <input type="text" id="editNom" required>
+        </div>
+
+        <div>
+          <label for="editLogin">Login :</label>
+          <input type="text" id="editLogin" required>
+        </div>
+
+        <div>
+          <label for="editPassword">Nouveau mot de passe :</label>
+          <input type="password" id="editPassword" required>
+          <label class="show-password">
+            <input type="checkbox" data-target="editPassword">
+            Afficher le mot de passe
+          </label>
+        </div>
+
+        <div>
+          <label for="editRole">Rôle :</label>
+          <input type="text" id="editRole" required>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit">Enregistrer les modifications</button>
+          <button type="button" class="btn-secondary" id="cancelEditBtn">Annuler</button>
+        </div>
+
+        <p id="editMessage" class="error"></p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const tableBody = document.getElementById('usersTableBody');
+    const addUserForm = document.getElementById('addUserForm');
+    const message = document.getElementById('message');
+
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // Modal & éléments d'édition
+    const editModal = document.getElementById('editModal');
+    const editUserForm = document.getElementById('editUserForm');
+    const editId = document.getElementById('editId');
+    const editPrenom = document.getElementById('editPrenom');
+    const editNom = document.getElementById('editNom');
+    const editLogin = document.getElementById('editLogin');
+    const editPassword = document.getElementById('editPassword');
+    const editRole = document.getElementById('editRole');
+    const editMessage = document.getElementById('editMessage');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const closeEditIcon = document.getElementById('closeEditIcon');
+
+    // Fonction générique pour ouvrir/fermer le modal
+    function openEditModal() {
+      editModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeEditModal() {
+      editModal.classList.remove('open');
+      document.body.style.overflow = '';
+      editMessage.textContent = '';
+      editMessage.classList.remove('success');
+      editMessage.classList.add('error');
+      editPassword.value = '';
+    }
+
+    // Afficher / masquer les mots de passe (ajout + édition)
+    document.querySelectorAll('input[type="checkbox"][data-target]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const target = document.getElementById(cb.dataset.target);
+        if (!target) return;
+        target.type = cb.checked ? 'text' : 'password';
+      });
+    });
+
+    // Charger la liste des utilisateurs (avec option de recherche)
+    async function loadUsers(search = '') {
+      const response = await fetch('/api/users?search=' + encodeURIComponent(search));
+      const users = await response.json();
+
+      tableBody.innerHTML = '';
+
+      users.forEach(user => {
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+          <td>${user.id}</td>
+          <td>${user.prenom}</td>
+          <td>${user.nom}</td>
+          <td>${user.login}</td>
+          <td>${user.role}</td>
+          <td>
+            <button onclick="startEditUser(${user.id}, '${user.prenom}', '${user.nom}', '${user.login}', '${user.role}')">Modifier</button>
+            <button class="btn-danger" onclick="deleteUser(${user.id})">Supprimer</button>
+          </td>
+        `;
+
+        tableBody.appendChild(tr);
+      });
+    }
+
+    // Soumission du formulaire d'ajout
+    addUserForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      message.textContent = '';
+
+      const data = {
+        prenom: document.getElementById('prenom').value,
+        nom: document.getElementById('nom').value,
+        login: document.getElementById('loginUser').value,
+        password: document.getElementById('passwordUser').value,
+        role: document.getElementById('role').value
+      };
+
+      try {
+        const response = await fetch('/api/users', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          message.classList.remove('success');
+          message.classList.add('error');
+          message.textContent = result.error || 'Erreur lors de la création';
+        } else {
+          message.classList.remove('error');
+          message.classList.add('success');
+          message.textContent = 'Utilisateur ajouté avec succès';
+          addUserForm.reset();
+          loadUsers();
+
+          setTimeout(() => {
+            message.textContent = '';
+            message.classList.remove('success');
+            message.classList.add('error');
+          }, 3000);
+        }
+      } catch (error) {
+        console.error(error);
+        message.classList.remove('success');
+        message.classList.add('error');
+        message.textContent = 'Erreur réseau';
+      }
+    });
+
+    // Supprimer un utilisateur
+    async function deleteUser(id) {
+      const confirmDelete = confirm('Tu es sûr de vouloir supprimer cet utilisateur ?');
+      if (!confirmDelete) return;
+
+      try {
+        const response = await fetch('/api/users/' + id, {
+          method: 'DELETE'
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          alert(result.error || 'Erreur lors de la suppression');
+        } else {
+          loadUsers();
+        }
+      } catch (error) {
+        console.error(error);
+        alert('Erreur réseau');
+      }
+    }
+
+    // Préparer la modification d'un utilisateur (remplit le modal et l'affiche)
+    window.startEditUser = function (id, prenom, nom, login, role) {
+      editId.value = id;
+      editPrenom.value = prenom;
+      editNom.value = nom;
+      editLogin.value = login;
+      editPassword.value = '';
+      editRole.value = role;
+
+      editMessage.textContent = '';
+      editMessage.classList.remove('success');
+      editMessage.classList.add('error');
+
+      openEditModal();
+    }
+
+    // Fermer le modal sur "Annuler" ou sur la croix
+    cancelEditBtn.addEventListener('click', closeEditModal);
+    closeEditIcon.addEventListener('click', closeEditModal);
+
+    // Fermer si on clique sur le fond sombre
+    editModal.addEventListener('click', (e) => {
+      if (e.target === editModal) {
+        closeEditModal();
+      }
+    });
+
+    // Soumission du formulaire de modification
+    editUserForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      editMessage.textContent = '';
+
+      const id = editId.value;
+      const data = {
+        prenom: editPrenom.value,
+        nom: editNom.value,
+        login: editLogin.value,
+        password: editPassword.value,
+        role: editRole.value
+      };
+
+      if (!data.password) {
+        editMessage.classList.remove('success');
+        editMessage.classList.add('error');
+        editMessage.textContent = 'Le mot de passe est obligatoire pour la modification.';
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/users/' + id, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          editMessage.classList.remove('success');
+          editMessage.classList.add('error');
+          editMessage.textContent = result.error || 'Erreur lors de la modification';
+        } else {
+          editMessage.classList.remove('error');
+          editMessage.classList.add('success');
+          editMessage.textContent = 'Utilisateur modifié avec succès';
+          loadUsers();
+
+          setTimeout(() => {
+            closeEditModal();
+          }, 1500);
+        }
+      } catch (error) {
+        console.error(error);
+        editMessage.classList.remove('success');
+        editMessage.classList.add('error');
+        editMessage.textContent = 'Erreur réseau';
+      }
+    });
+
+    // Recherche
+    searchBtn.addEventListener('click', () => {
+      const value = searchInput.value;
+      loadUsers(value);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      loadUsers();
+    });
+
+    // Charger les utilisateurs au chargement de la page
+    loadUsers();
+  </script>
+</body>
+</html>

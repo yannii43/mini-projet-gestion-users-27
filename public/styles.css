@@ -1,0 +1,415 @@
+/* --------- Style global --------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #000; /* fond noir comme Instagram */
+  color: #f5f5f5;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 16px;
+}
+
+/* Conteneur central */
+.app-container {
+  width: 100%;
+  max-width: 900px;
+  background: #111;
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  border: 1px solid #262626;
+}
+
+/* Titres */
+h1 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 20px 0 10px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #a8a8a8;
+  margin-bottom: 20px;
+}
+
+/* Lien de déconnexion */
+a {
+  color: #feda77; /* jaune insta */
+  text-decoration: none;
+  font-size: 14px;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* --------- Formulaires --------- */
+
+form {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+form div {
+  margin-bottom: 10px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: #e0e0e0;
+}
+
+input[type="text"],
+input[type="password"] {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: #1a1a1a;
+  color: #f5f5f5;
+  font-size: 14px;
+}
+
+input::placeholder {
+  color: #7a7a7a;
+}
+
+input:focus {
+  outline: none;
+  border-color: #f56040; /* orange insta */
+}
+
+/* --------- Boutons --------- */
+
+button {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  background: linear-gradient(135deg, #f56040, #e1306c, #feda77);
+  color: #000;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.1s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+button:active {
+  transform: translateY(0);
+  box-shadow: none;
+  opacity: 0.9;
+}
+
+/* Boutons secondaires (réinitialiser, supprimer) */
+button.btn-secondary {
+  background: #262626;
+  color: #f5f5f5;
+  border: 1px solid #333;
+}
+
+button.btn-danger {
+  background: #e1306c;
+  color: #fff;
+}
+
+/* --------- Messages --------- */
+
+#message {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+/* --------- Recherche --------- */
+
+.search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.search-row input {
+  flex: 1;
+}
+
+/* --------- Tableau --------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+thead {
+  background: #181818;
+}
+
+th, td {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #262626;
+}
+
+tbody tr:hover {
+  background: #181818;
+}
+
+/* Cellule d’actions */
+td:last-child {
+  white-space: nowrap;
+  display: flex;
+  gap: 6px;
+}
+
+/* --------- Pour la page login --------- */
+
+.login-wrapper {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.login-title {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.login-title h1 {
+  font-size: 24px;
+}
+
+.login-title p {
+  font-size: 13px;
+  color: #a8a8a8;
+}
+/* Ligne du bouton de déconnexion */
+.logout-row {
+  margin-bottom: 16px;
+  text-align: right; /* bouton aligné à droite */
+}
+
+/* Bouton de déconnexion */
+.btn-logout {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #333;
+  background: #262626;
+  color: #feda77; /* jaune Insta */
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn-logout:hover {
+  background: #333;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+.btn-logout:active {
+  transform: translateY(0);
+  box-shadow: none;
+  opacity: 0.9;
+}
+/* Message d'info / erreur en dessous du formulaire */
+#message {
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+/* Erreur = rouge */
+#message.error {
+  color: #ff4d4f;
+}
+
+/* Succès = vert */
+#message.success {
+  color: #4caf50;
+}
+/* Message sous le formulaire d'ajout */
+#message {
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+#message.error {
+  color: #ff4d4f;
+}
+
+#message.success {
+  color: #4caf50;
+}
+
+/* Message sous le formulaire de modification */
+#editMessage {
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+#editMessage.error {
+  color: #ff4d4f;
+}
+
+#editMessage.success {
+  color: #4caf50;
+}
+/* Afficher / masquer le mot de passe */
+.show-password {
+  font-size: 12px;
+  color: #a8a8a8;
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.show-password input[type="checkbox"] {
+  transform: translateY(1px);
+}
+/* ===== MODAL EDITION UTILISATEUR ===== */
+
+.modal {
+  position: fixed;
+  inset: 0; /* top:0 right:0 bottom:0 left:0 */
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal.open {
+  display: flex;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.modal-content {
+  position: relative;
+  background: #111;
+  border-radius: 18px;
+  padding: 24px 28px;
+  max-width: 520px;
+  width: 92%;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.8);
+  border: 1px solid #2a2a2a;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: #aaa;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: #fff;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* Messages dans le modal */
+#editMessage {
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+#editMessage.error {
+  color: #ff4d4f;
+}
+
+#editMessage.success {
+  color: #4caf50;
+}
+
+/* Afficher / masquer le mot de passe */
+.show-password {
+  font-size: 12px;
+  color: #a8a8a8;
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.show-password input[type="checkbox"] {
+  transform: translateY(1px);
+}
+.profile-header h1 {
+  margin-bottom: 4px;
+}
+
+.profile-card {
+  margin-top: 16px;
+  background: #111;
+  border-radius: 18px;
+  padding: 18px 20px;
+  border: 1px solid #2a2a2a;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+}
+
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.profile-row .label {
+  color: #a8a8a8;
+}
+
+.badge-role {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #262626;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.profile-actions {
+  margin-top: 14px;
+  text-align: right;
+}

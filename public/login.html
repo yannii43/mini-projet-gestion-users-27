@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Connexion - Gestion des utilisateurs</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-container login-wrapper">
+    <div class="login-title">
+      <h1>Connexion</h1>
+      <p>Mini plateforme de gestion des utilisateurs</p>
+    </div>
+
+    <form method="POST" action="/login">
+      <div>
+        <label for="login">Login :</label>
+        <input type="text" id="login" name="login" required>
+      </div>
+
+      <div>
+        <label for="password">Mot de passe :</label>
+        <input type="password" id="password" name="password" required>
+
+        <label class="show-password">
+          <input type="checkbox" data-target="password">
+          Afficher le mot de passe
+        </label>
+      </div>
+
+      <button type="submit">Se connecter</button>
+
+      <p id="error" style="font-size:13px; margin-top:8px;"></p>
+    </form>
+  </div>
+
+  <script>
+    // Message d'erreur si ?error=1
+    const params = new URLSearchParams(window.location.search);
+    const errorEl = document.getElementById('error');
+    if (params.get('error') === '1') {
+      errorEl.style.color = '#ff4d4f';
+      errorEl.textContent = 'Login ou mot de passe incorrect';
+    }
+
+    // Afficher / masquer le mot de passe
+    document.querySelectorAll('input[type="checkbox"][data-target]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const target = document.getElementById(cb.dataset.target);
+        if (!target) return;
+        target.type = cb.checked ? 'text' : 'password';
+      });
+    });
+  </script>
+</body>
+</html>
